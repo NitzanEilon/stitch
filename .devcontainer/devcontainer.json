@@ -1,0 +1,52 @@
+{
+    "name": "Golang Dev Container",
+    "build": {
+        "dockerfile": "Dockerfile",
+        "args": {
+            "IMAGE": "golang:1.26-trixie",
+            "dUID": "1000",
+            "dGID": "1000"
+        },
+        "context": ".",
+        "options": ["-t", "NitzanEilon/stitch-dev"]
+    },
+    "features": {
+        "ghcr.io/devcontainers/features/common-utils:2": {
+            "installZsh": "false",
+            "username": "vscode",
+            "userUid": "1000",
+            "userGid": "1000",
+            "upgradePackages": "false"
+        },
+        // https://nodejs.org/en/about/previous-releases
+        "ghcr.io/devcontainers/features/node:1": {
+            "version": "v24.15.0"
+        }
+    },
+    "customizations": {
+        "vscode": {
+            "extensions": [
+                "bradlc.vscode-tailwindcss",
+                "dbaeumer.vscode-eslint",
+                "EditorConfig.EditorConfig",
+                "golang.go",
+                "jinliming2.vscode-go-template",
+                "mermaidchart.vscode-mermaid-chart",
+                "ms-vscode.makefile-tools"
+            ]
+        }
+    },
+    "containerEnv": {
+        "WORKSPACE_FOLDER": "${containerWorkspaceFolder}",
+        "CGO_ENABLED": "1"
+    },
+    "mounts": [
+        {"source": "stitch-codex", "target": "/codex", "type": "volume"},
+        {"source": "stitch-history", "target": "/history", "type": "volume"},
+        {"source": "gocache", "target": "/go", "type": "volume"},
+        {"source": "npmcache", "target": "/home/vscode/.npm", "type": "volume"}
+    ],
+    "initializeCommand": ".devcontainer/initialize.sh",
+    "postStartCommand": ".devcontainer/postStart.sh",
+    "remoteUser": "vscode"
+}
