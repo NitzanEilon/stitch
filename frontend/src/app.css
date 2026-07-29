@@ -1,0 +1,13 @@
+@import "tailwindcss";
+
+@theme {
+  --font-editorial: "Playfair Display", Georgia, Cambria, "Times New Roman", serif;
+  --font-sans: Inter, ui-sans-serif, system-ui, sans-serif;
+  --color-stitch-surface: #eefcfd;
+  --color-stitch-primary: #162839;
+  --color-stitch-tertiary: #56000c;
+}
+
+html {
+  background: #fffaf7;
+}
