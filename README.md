@@ -1,12 +1,14 @@
+<div align="center">
+
 # Stitch
 
 Stitch is a self-hostable catalogue for sewing-pattern libraries.
 
-It ships as one Go binary or one container image. The binary serves both the
-same-origin JSON API and the compiled progressive web app.
+Too many patterns across an unending number of magazines and books?\
+Stitch helps you get organized, browse what is available, and find the right pattern in seconds.
 
-<div align="center">
 [🚀 Demo](https://nitzaneilon.github.io/stitch)
+
 </div>
 
 ## Development
