@@ -11,7 +11,18 @@ same-origin JSON API and the compiled progressive web app.
 
 ## Development
 
-Use two terminals during frontend development:
+In VS Code, select **Stitch: Development (Vite + Go)** in Run and Debug and
+press F5. It opens Vite and the Go API in side-by-side tmux panes. You can also run the same command directly:
+
+```sh
+./scripts/dev.sh
+```
+
+Vite hot-reloads frontend changes, while the Go API rebuilds and restarts when Go files change.
+The first API launch downloads a pinned copy of Air into Go's module cache; no global installation is required.
+Use `Ctrl-b d` to detach, rerun `./scripts/dev.sh` to reattach, and run `tmux kill-session -t stitch-dev` to stop both services.
+
+To run the processes separately instead:
 
 ```sh
 go run ./backend/cmd/server

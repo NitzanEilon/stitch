@@ -2,6 +2,7 @@
 frontend/node_modules/
 frontend/dist/
 backend/internal/web/static/*
+backend/bin/
 
 # Local application data
 data/
