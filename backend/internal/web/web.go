@@ -41,21 +41,20 @@ func Handler() http.Handler {
 		}
 
 		if requestedPath != "" {
-			staticPath := path.Join("generated", requestedPath)
-			if _, err := fs.Stat(files, staticPath); err == nil {
+			if _, err := fs.Stat(files, requestedPath); err == nil {
 				setCacheControl(response, requestedPath)
-				serveFile(response, request, files, staticPath)
+				serveFile(response, request, files, requestedPath)
 				return
 			}
 		}
 
-		if _, err := fs.Stat(files, "generated/index.html"); err != nil {
+		if _, err := fs.Stat(files, "index.html"); err != nil {
 			http.Error(response, "frontend bundle has not been built; run npm run build in frontend/", http.StatusServiceUnavailable)
 			return
 		}
 
 		response.Header().Set("Cache-Control", "no-cache")
-		serveFile(response, request, files, "generated/index.html")
+		serveFile(response, request, files, "index.html")
 	})
 }
 

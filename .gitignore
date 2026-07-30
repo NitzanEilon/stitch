@@ -1,7 +1,7 @@
 # Frontend dependencies and generated bundle
 frontend/node_modules/
 frontend/dist/
-backend/internal/web/static/generated/
+backend/internal/web/static/*
 
 # Local application data
 data/

@@ -13,7 +13,7 @@ WORKDIR /src
 COPY go.mod ./
 RUN go mod download
 COPY backend/ ./backend/
-COPY --from=frontend-build /src/backend/internal/web/static/generated ./backend/internal/web/static/generated
+COPY --from=frontend-build /src/backend/internal/web/static ./backend/internal/web/static
 RUN CGO_ENABLED=0 go build -trimpath -ldflags="-s -w -X main.version=${VERSION}" -o /out/stitch ./backend/cmd/server
 
 FROM alpine:3.22
