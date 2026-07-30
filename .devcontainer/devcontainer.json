@@ -8,7 +8,7 @@
             "dGID": "1000"
         },
         "context": ".",
-        "options": ["-t", "NitzanEilon/stitch-dev"]
+        "options": ["-t", "nitzaneilon/stitch-dev"]
     },
     "features": {
         "ghcr.io/devcontainers/features/common-utils:2": {
