@@ -2,6 +2,7 @@
   import { onMount } from 'svelte';
   import LeftDrawerNavigation, { type DrawerFilters } from './lib/components/LeftDrawerNavigation.svelte';
   import PatternCard from './lib/components/PatternCard.svelte';
+  import PatternDetailsPage from './lib/components/PatternDetailsPage.svelte';
   import TopAppBar from './lib/components/TopAppBar.svelte';
   import type { ToggleButtonValue } from './lib/components/ToggleButton.svelte';
 
@@ -24,7 +25,7 @@
   const coverImage = (background: string, accent: string, label: string) =>
     'data:image/svg+xml,' +
     encodeURIComponent(
-      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 584"><rect width="800" height="584" fill="' + background + '"/><path d="M0 455C170 340 315 530 500 408S690 350 800 418V584H0Z" fill="' + accent + '" opacity=".72"/><circle cx="640" cy="142" r="84" fill="#eefcfd" opacity=".25"/><path d="M225 125c-62 66-76 183-46 272m94-272c62 66 76 183 46 272M190 265h120" fill="none" stroke="#eefcfd" stroke-width="12" stroke-linecap="round" opacity=".8"/><text x="52" y="526" fill="white" font-family="Georgia,serif" font-size="44" font-weight="700">' + label + '</text></svg>'
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 584"><rect width="800" height="584" fill="' + background + '"/><path d="M0 455C170 340 315 530 500 408S690 350 800 418V584H0Z" fill="' + accent + '" opacity=".72"/><circle cx="640" cy="142" r="84" fill="#eefcfd" opacity=".25"/><path d="M225 125c-62 66-76 183-46 272m94-272c62 66 76 183 46 272M190 265h120" fill="none" stroke="#eefcfd" stroke-width="12" stroke-linecap="round" opacity=".8"/></svg>'
     );
 
   let patterns = $state<Pattern[]>([
@@ -52,6 +53,9 @@
   let hasDifficultyFilter = $state(false);
   let isLoading = $state(true);
   let notice = $state('');
+  let currentPatternId = $state<string | null>(null);
+  const selectedPattern = $derived(currentPatternId ? patterns.find((pattern) => pattern.id === currentPatternId) : undefined);
+  let isSignedIn = $state(false);
 
   const visiblePatterns = $derived(
     patterns.filter((pattern) => {
@@ -79,7 +83,16 @@
 
   onMount(() => {
     const timer = window.setTimeout(() => (isLoading = false), 650);
-    return () => window.clearTimeout(timer);
+    const readRoute = () => {
+      const id = window.location.hash.replace('#/patterns/', '');
+      currentPatternId = id && id !== 'new' ? id : null;
+    };
+    readRoute();
+    window.addEventListener('popstate', readRoute);
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener('popstate', readRoute);
+    };
   });
 
   function syncFilters(next: DrawerFilters) {
@@ -95,8 +108,14 @@
   }
 
   function openPattern(id: string) {
+    currentPatternId = id;
     window.history.pushState({}, '', '#/patterns/' + id);
-    notice = 'Pattern details opened.';
+  }
+
+  function backToLibrary() {
+    currentPatternId = null;
+    window.history.pushState({}, '', '#/');
+    notice = '';
   }
 
   function startPatternCreation() {
@@ -114,12 +133,30 @@
   <meta name="description" content="Browse and filter your personal sewing pattern library." />
 </svelte:head>
 
+{#if selectedPattern}
+  <PatternDetailsPage
+    pattern={selectedPattern}
+    relatedPatterns={patterns.filter((pattern) => pattern.id !== selectedPattern.id).slice(0, 4)}
+    onBack={backToLibrary}
+    onFavoriteChange={(isFavorite) => toggleFavorite(selectedPattern.id, isFavorite)}
+    onEdit={() => (notice = 'Pattern editing started.')}
+  />
+{:else}
 <main class="flex h-dvh min-w-0 overflow-hidden bg-[#fffaf7] text-[#121e1f]">
   <LeftDrawerNavigation bind:view bind:filters onFiltersChange={syncFilters} onResetFilters={resetFilters} onSettings={() => (notice = 'Settings opened.')} />
 
   <section class="flex min-w-0 flex-1 flex-col overflow-hidden" aria-label="Sewing pattern library">
     <div class="shrink-0 border-b border-[#e3f0f1] bg-white">
-      <TopAppBar bind:query actionLabel="Add Pattern" onAction={startPatternCreation} />
+      <TopAppBar
+        bind:query
+        bind:isSignedIn
+        actionLabel="Add Pattern"
+        onAction={startPatternCreation}
+        onSignIn={() => (notice = 'You are signed in.')}
+        onSignOut={() => (notice = 'You are signed out.')}
+        onNotifications={() => (notice = 'You have no new notifications.')}
+        onSettings={() => (notice = 'Settings opened.')}
+      />
     </div>
 
     <div class="min-h-0 flex-1 overflow-y-auto overscroll-contain">
@@ -186,3 +223,4 @@
     </div>
   </section>
 </main>
+{/if}

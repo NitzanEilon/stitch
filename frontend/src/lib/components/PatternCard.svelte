@@ -1,6 +1,4 @@
 <script lang="ts">
-  import favoriteIcon from '../assets/pattern-card-favorite.svg';
-
   type PatternCardProps = {
     /** URL for the sewing-pattern cover image displayed in the card header. */
     imageSrc: string;
@@ -76,8 +74,19 @@
       aria-pressed={isFavorite}
       onclick={toggleFavorite}
     >
-      <span class="grid size-8 place-items-center rounded-full border border-[#e5e7eb] bg-white/90 shadow-sm">
-        <img class="size-5" src={favoriteIcon} alt="" aria-hidden="true" />
+      <span
+        class:!border-[#940039]={isFavorite}
+        class:!bg-[#940039]={isFavorite}
+        class="grid size-8 place-items-center rounded-full border border-[#e5e7eb] bg-white/90 shadow-sm transition-colors"
+      >
+        <svg class:fill-white={isFavorite} class:stroke-white={isFavorite} class="size-5 fill-transparent stroke-[#9ca3af]" viewBox="0 0 20 20" aria-hidden="true">
+          <path
+            d="M9.56667 2.91583C9.63875 2.73999 9.80996 2.62515 10 2.62515C10.19 2.62515 10.3612 2.73999 10.4333 2.91583L12.2042 7.175C12.2717 7.33749 12.4246 7.44849 12.6 7.4625L17.1983 7.83083C17.6142 7.86417 17.7825 8.38333 17.4658 8.65417L13.9625 11.6558C13.8291 11.77 13.7705 11.9491 13.8108 12.12L14.8817 16.6075C14.9257 16.7916 14.8545 16.9841 14.7014 17.0953C14.5482 17.2066 14.3431 17.2147 14.1817 17.1158L10.2442 14.7117C10.0942 14.6203 9.90578 14.6203 9.75583 14.7117L5.81833 17.1167C5.65688 17.2155 5.45181 17.2074 5.29864 17.0962C5.14547 16.9849 5.07432 16.7924 5.11833 16.6083L6.18917 12.12C6.22966 11.9491 6.1711 11.7699 6.0375 11.6558L2.53417 8.65417C2.38989 8.53118 2.33399 8.33334 2.39257 8.15304C2.45115 7.97274 2.61266 7.84554 2.80167 7.83083L7.4 7.4625C7.57542 7.44849 7.72825 7.33749 7.79583 7.175L9.56667 2.91667V2.91583"
+            stroke-width="1.25"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+        </svg>
       </span>
     </button>
   </div>

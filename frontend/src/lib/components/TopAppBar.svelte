@@ -9,6 +9,12 @@
     /** Optional primary action shown at the end of the app bar. */
     actionLabel?: string;
     onAction?: () => void;
+    /** Whether the current user has an active session. */
+    isSignedIn?: boolean;
+    onSignIn?: () => void;
+    onSignOut?: () => void;
+    onSettings?: () => void;
+    onNotifications?: () => void;
   };
 
   import searchIcon from '../assets/top-app-bar-search.svg';
@@ -19,11 +25,29 @@
     placeholder = 'Search by name, number, or tag',
     onSearch,
     actionLabel,
-    onAction
+    onAction,
+    isSignedIn = $bindable(false),
+    onSignIn,
+    onSignOut,
+    onSettings,
+    onNotifications
   }: TopAppBarProps = $props();
+
+  let isProfileMenuOpen = $state(false);
+
+  function toggleProfileMenu() {
+    isProfileMenuOpen = !isProfileMenuOpen;
+  }
+
+  function toggleSession() {
+    isSignedIn = !isSignedIn;
+    isProfileMenuOpen = false;
+    if (isSignedIn) onSignIn?.();
+    else onSignOut?.();
+  }
 </script>
 
-<header class="flex h-[104px] w-full items-start gap-5 overflow-hidden bg-white px-7 py-6">
+<header class="flex h-[104px] w-full items-start gap-5 overflow-visible bg-white px-7 py-6">
   <h1 class="w-[clamp(9rem,24vw,258px)] shrink-0 font-editorial text-[32px] font-bold leading-10 text-stitch-primary">
     {title}
   </h1>
@@ -49,4 +73,37 @@
       {actionLabel}
     </button>
   {/if}
+  <div class="relative shrink-0">
+    <button
+      class:!bg-stitch-surface={isProfileMenuOpen}
+      class="grid size-12 place-items-center rounded-full border border-[#d8e5e6] bg-white text-stitch-primary transition-colors hover:bg-stitch-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-stitch-primary"
+      type="button"
+      aria-label="Open profile menu"
+      aria-haspopup="menu"
+      aria-expanded={isProfileMenuOpen}
+      onclick={toggleProfileMenu}
+    >
+      <svg class="size-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+        <circle cx="12" cy="8" r="3.5"></circle>
+        <path d="M4.75 20.25c.8-3.3 3.53-5.5 7.25-5.5s6.45 2.2 7.25 5.5"></path>
+      </svg>
+    </button>
+
+    {#if isProfileMenuOpen}
+      <div class="absolute right-0 top-[calc(100%+0.5rem)] z-30 w-56 overflow-hidden rounded-xl border border-[#d8e5e6] bg-white p-2 shadow-[0_14px_30px_rgba(22,40,57,0.16)]" role="menu" aria-label="Profile menu">
+        <p class="px-3 py-2 font-sans text-xs font-semibold uppercase tracking-[0.08em] text-[#5f6368]">
+          {isSignedIn ? 'Signed in' : 'Account'}
+        </p>
+        <button class="flex min-h-11 w-full items-center rounded-lg px-3 text-left font-sans text-sm font-medium text-stitch-primary transition-colors hover:bg-stitch-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-stitch-primary" type="button" role="menuitem" onclick={toggleSession}>
+          {isSignedIn ? 'Log out' : 'Log in'}
+        </button>
+        <button class="flex min-h-11 w-full items-center rounded-lg px-3 text-left font-sans text-sm font-medium text-stitch-primary transition-colors hover:bg-stitch-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-stitch-primary" type="button" role="menuitem" onclick={() => { isProfileMenuOpen = false; onNotifications?.(); }}>
+          Notifications
+        </button>
+        <button class="flex min-h-11 w-full items-center rounded-lg px-3 text-left font-sans text-sm font-medium text-stitch-primary transition-colors hover:bg-stitch-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-stitch-primary" type="button" role="menuitem" onclick={() => { isProfileMenuOpen = false; onSettings?.(); }}>
+          Settings
+        </button>
+      </div>
+    {/if}
+  </div>
 </header>
