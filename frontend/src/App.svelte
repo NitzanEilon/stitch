@@ -28,16 +28,9 @@
       '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 584"><rect width="800" height="584" fill="' + background + '"/><path d="M0 455C170 340 315 530 500 408S690 350 800 418V584H0Z" fill="' + accent + '" opacity=".72"/><circle cx="640" cy="142" r="84" fill="#eefcfd" opacity=".25"/><path d="M225 125c-62 66-76 183-46 272m94-272c62 66 76 183 46 272M190 265h120" fill="none" stroke="#eefcfd" stroke-width="12" stroke-linecap="round" opacity=".8"/></svg>'
     );
 
-  let patterns = $state<Pattern[]>([
-    { id: 'sienna-wrap-dress', title: 'Sienna Wrap Dress', magazine: 'Atelier', page: 34, patternNumber: 113, difficulty: 2, garmentType: 'Dress', target: 'Women', fabric: 'Woven', sizeRange: 'eu32To44', tags: ['wrap', 'summer', 'linen'], isFavorite: true, cover: coverImage('#c47056', '#7e3029', 'Sienna') },
-    { id: 'luna-blouse', title: 'Luna Blouse', magazine: 'Thread Journal', page: 18, patternNumber: 22, difficulty: 2, garmentType: 'Tops', target: 'Women', fabric: 'Cotton', sizeRange: 'eu32To44', tags: ['blouse', 'cotton', 'everyday'], isFavorite: false, cover: coverImage('#5f8295', '#1d3f55', 'Luna') },
-    { id: 'atelier-trench', title: 'Atelier Trench', magazine: 'The Modern Maker', page: 76, patternNumber: 191, difficulty: 4, garmentType: 'Jackets & Coats', target: 'Unisex', fabric: 'Woven', sizeRange: 'eu44To52', tags: ['coat', 'tailoring', 'trench'], isFavorite: true, cover: coverImage('#9b8d79', '#4b4339', 'Atelier') },
-    { id: 'weekend-trousers', title: 'Weekend Trousers', magazine: 'Sewing Notes', page: 52, patternNumber: 74, difficulty: 3, garmentType: 'Pants & Trousers', target: 'Women', fabric: 'Linen', sizeRange: 'eu44To52', tags: ['trousers', 'wide leg', 'linen'], isFavorite: false, cover: coverImage('#536c65', '#183d39', 'Weekend') },
-    { id: 'meadow-skirt', title: 'Meadow Skirt', magazine: 'Atelier', page: 41, patternNumber: 128, difficulty: 1, garmentType: 'Skirts', target: 'Women', fabric: 'Woven', sizeRange: 'eu32To44', tags: ['skirt', 'beginner', 'gathered'], isFavorite: false, cover: coverImage('#b77b8d', '#71354a', 'Meadow') },
-    { id: 'soft-knit-sweater', title: 'Soft Knit Sweater', magazine: 'The Modern Maker', page: 14, patternNumber: 48, difficulty: 3, garmentType: 'Sweater', target: 'Unisex', fabric: 'Knit', sizeRange: 'eu44To52', tags: ['sweater', 'knit', 'layering'], isFavorite: true, cover: coverImage('#9b8bb1', '#51416e', 'Soft Knit') },
-    { id: 'seaside-swimsuit', title: 'Seaside Swimsuit', magazine: 'Thread Journal', page: 67, patternNumber: 86, difficulty: 3, garmentType: 'Swimwear', target: 'Women', fabric: 'Stretch', sizeRange: 'eu32To44', tags: ['swim', 'stretch', 'holiday'], isFavorite: false, cover: coverImage('#3e94a2', '#155667', 'Seaside') },
-    { id: 'market-tote', title: 'Market Tote', magazine: 'Sewing Notes', page: 9, patternNumber: 17, difficulty: 1, garmentType: 'Bag', target: 'Unisex', fabric: 'Denim', sizeRange: 'eu32To44', tags: ['bag', 'tote', 'quick make'], isFavorite: false, cover: coverImage('#ba8d54', '#6d4823', 'Market') }
-  ]);
+  type PatternResponse = Omit<Pattern, 'cover'> & { cover: { background: string; accent: string } };
+
+  let patterns = $state<Pattern[]>([]);
 
   let query = $state('');
   let view = $state<ToggleButtonValue>('patterns');
@@ -83,6 +76,18 @@
 
   onMount(() => {
     const timer = window.setTimeout(() => (isLoading = false), 650);
+    void fetch(import.meta.env.BASE_URL + 'patterns.json')
+      .then(async (response) => {
+        if (!response.ok) throw new Error(`Request failed with ${response.status}`);
+        const payload = (await response.json()) as { patterns: PatternResponse[] };
+        patterns = payload.patterns.map(({ cover, ...pattern }) => ({
+          ...pattern,
+          cover: coverImage(cover.background, cover.accent, pattern.title)
+        }));
+      })
+      .catch(() => {
+        notice = 'Unable to load patterns. Please try again later.';
+      });
     const readRoute = () => {
       const id = window.location.hash.replace('#/patterns/', '');
       currentPatternId = id && id !== 'new' ? id : null;

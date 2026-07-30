@@ -5,6 +5,10 @@ Stitch is a self-hostable catalogue for sewing-pattern libraries.
 It ships as one Go binary or one container image. The binary serves both the
 same-origin JSON API and the compiled progressive web app.
 
+<div align="center">
+[🚀 Demo](https://nitzaneilon.github.io/stitch)
+</div>
+
 ## Development
 
 Use two terminals during frontend development:
@@ -32,6 +36,12 @@ cd .. && go build ./backend/cmd/server
 
 The generated frontend files are embedded in the binary. They are deliberately
 not committed to the repository.
+
+## GitHub Pages preview
+
+Pushes to `main` deploy an interactive, static preview to GitHub Pages.
+The app loads its sample response from `frontend/public/patterns.json` and does not use a backend or persist changes.
+The fixture is included in every frontend build until the catalogue API is implemented.
 
 ## Container
 
